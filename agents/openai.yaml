@@ -1,7 +1,7 @@
 interface:
   display_name: "workbench-review-dev"
-  short_description: "从审阅问题和数据结构出发，设计、开发并验证可追溯的软件审阅工作台"
-  default_prompt: "使用 $workbench-review-dev 为当前功能制作审阅工作台，让我能从异常追查到原始证据。"
+  short_description: "通过交互式可视化理解软件功能与业务流程，沿处理节点审阅真实执行"
+  default_prompt: "使用 $workbench-review-dev 为当前功能制作工作台，让我看懂各条业务线和处理机制，并能逐步核查一次实际执行。"
 
 policy:
   allow_implicit_invocation: false
