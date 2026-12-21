@@ -1,7 +1,7 @@
 interface:
   display_name: "workbench-review-dev"
-  short_description: "逐轮问清要核对的问题和展示内容，用项目数据制作只读审阅工作台"
-  default_prompt: "使用 $workbench-review-dev 为当前功能做审阅工作台，结合项目材料追问，直到弄清我关注什么、需要看到什么。"
+  short_description: "用空间布局和联动视图呈现程序流程、数据交接与异常，按项目依据逐处核对"
+  default_prompt: "使用 $workbench-review-dev 为当前功能做只读审阅工作台，结合项目材料梳理我要理解的关系，让我能从全貌定位到具体依据。"
 
 policy:
   allow_implicit_invocation: false
