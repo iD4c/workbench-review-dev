@@ -1,0 +1,11 @@
+@import '../src/style.css';
+
+/* 只有单文件网页接管整个窗口，嵌入宿主时沿用它分配给组件的高度。 */
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
