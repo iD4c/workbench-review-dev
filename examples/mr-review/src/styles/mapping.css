@@ -1,0 +1,121 @@
+.rw {
+  .map-toolbar,
+  .layer-tools {
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .measurements {
+    margin-top: 15px;
+  }
+  .layer-tools output {
+    min-width: 36px;
+    font-family: var(--mono);
+  }
+  .layer-tools input[type='range'] {
+    width: min(180px, 29cqi);
+    cursor: pointer;
+  }
+  .layers {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(180px, 1fr);
+    gap: 17px;
+    align-items: start;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 18px;
+    background: var(--surface2);
+  }
+  .layer-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    min-width: 0;
+    background: var(--surface);
+    width: 100%;
+    max-width: 775px;
+    margin: auto;
+    box-shadow: var(--shadow-xs);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .layer-image {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .layer-image img {
+    width: 100%;
+    display: block;
+  }
+  .layer-0 .region {
+    border-color: #457cc6;
+    background: #457cc611;
+    border-style: dashed;
+  }
+  .layer-1 .region {
+    border-color: #118565;
+    background: #349c7611;
+  }
+  .layer-info {
+    display: grid;
+    gap: 10px;
+  }
+  .layer-info > div {
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+  }
+  .layer-info p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 7px 0;
+  }
+  .history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+    gap: 15px;
+    align-items: stretch;
+  }
+  .history-part {
+    display: flex;
+    flex-direction: column;
+  }
+  .history-part .result-panel {
+    flex: 1;
+  }
+  .history-step {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 9px 3px;
+  }
+  .history-step:after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .history-step i {
+    width: 11px;
+    height: 11px;
+    background: var(--wash);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+  }
+}
+@container work (max-width:620px) {
+  .rw .layers {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .rw .layer-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rw .layer-info > div {
+    padding: 8px;
+  }
+}

@@ -1,0 +1,60 @@
+.rw {
+  .tree-browser {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    overflow: hidden;
+    padding: 8px 0;
+  }
+  .branch > button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 14px 9px calc(15px + 23px * var(--depth));
+    font-size: 12px;
+    border-radius: 0;
+  }
+  .branch > button[aria-expanded] {
+    font-weight: 600;
+  }
+  .branch > button:hover {
+    background: var(--surface2);
+    color: var(--accent);
+  }
+  .branch > button > span:first-of-type {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .branch > button > span.added,
+  .branch > button > span.removed {
+    font: 12px var(--mono);
+    min-width: 40px;
+    text-align: right;
+  }
+  .branch > button svg {
+    color: var(--muted);
+  }
+  .branch > button[aria-expanded] svg:first-child {
+    color: var(--teal);
+  }
+  .flow-picks {
+    padding: 15px 0;
+  }
+  .chart .hit:hover > path[fill='var(--ink)'] {
+    fill-opacity: 0.84;
+  }
+}
+@container work (max-width:570px) {
+  .rw .branch > button {
+    gap: 6px;
+    padding-left: calc(7px + 10px * var(--depth));
+  }
+  .rw .branch > button > small {
+    display: none;
+  }
+  .rw .branch > button > span.added,
+  .rw .branch > button > span.removed {
+    min-width: 31px;
+  }
+}

@@ -1,0 +1,149 @@
+.rw {
+  .heat-scale {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .heat-scale i {
+    height: 8px;
+    width: 95px;
+    background: linear-gradient(90deg, var(--green-soft), var(--red-soft), var(--red-mark));
+    border-radius: 3px;
+  }
+  .heatmap th:first-child {
+    max-width: 275px;
+    min-width: 140px;
+  }
+  .heatmap td {
+    padding: 3px 5px;
+  }
+  .heatmap td button {
+    width: 100%;
+    min-height: 36px;
+    min-width: 95px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    white-space: nowrap;
+  }
+  .heatmap td button[aria-pressed='true'],
+  .heatmap td button:hover {
+    outline: 1.5px solid var(--text);
+    outline-offset: -1px;
+  }
+  .heatmap td button span {
+    font-size: 11px;
+  }
+  .rank-list {
+    display: grid;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .rank-list > button {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 24px minmax(160px, 1fr) minmax(80px, 1fr) 55px 55px 78px;
+    gap: 12px;
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .rank-list > button:last-child {
+    border-bottom: none;
+  }
+  .rank-list > button:hover {
+    background: var(--surface2);
+  }
+  .rank-list > button.selected {
+    background: var(--accent-soft);
+  }
+  .rank-bar {
+    display: block;
+    height: 11px;
+    border-radius: 6px;
+    background: var(--hover);
+    overflow: hidden;
+  }
+  .rank-bar i {
+    display: block;
+    height: 100%;
+    background: var(--red-mark);
+    border-radius: 6px;
+  }
+  .queue-tools {
+    padding-bottom: 14px;
+  }
+  .queue-row.plain-row {
+    grid-template-columns: minmax(125px, 1fr) minmax(102px, 1.12fr) auto;
+  }
+  .clusters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .cluster {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 15px;
+  }
+  .cluster-members button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 4px;
+    font-size: 12.5px;
+  }
+  .cluster-members button:hover {
+    color: var(--accent);
+    background: var(--surface2);
+  }
+  .cluster-members button:last-child {
+    border: none;
+  }
+  .cluster .badge {
+    padding: 3px 6px;
+  }
+}
+@container work (max-width:970px) {
+  .rw .queue-row.plain-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rw .queue-row.plain-row > .mini-pair {
+    grid-column: 1/-1;
+  }
+  .rw .queue-row.plain-row > div:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@container work (max-width:690px) {
+  .rw .rank-list > button {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 10px;
+  }
+  .rw .rank-list > button > .rank-bar {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .rw .rank-list > button > small:last-child {
+    display: none;
+  }
+  .rw .heatmap td button {
+    flex-direction: column;
+    gap: 2px;
+    min-width: 55px;
+    padding: 7px 5px;
+  }
+}

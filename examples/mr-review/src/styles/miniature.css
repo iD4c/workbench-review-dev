@@ -1,0 +1,144 @@
+/* 视图库直接显示同一份可交互组件，缩略状态下不参与焦点导航。 */
+.rw {
+  .miniature {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 2.04/1;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    isolation: isolate;
+    contain: strict;
+    transition: border-color 0.14s;
+  }
+  .miniature:hover {
+    border-color: var(--accent);
+  }
+  .miniature-body {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 920px;
+    min-height: 460px;
+    pointer-events: none;
+    user-select: none;
+    transform-origin: top left;
+    transform: scale(var(--preview-scale, 0.3));
+    container: work / inline-size;
+    padding: 17px;
+    background: var(--surface);
+    font-size: 15px;
+  }
+  .miniature-body .plot-scroll {
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+  .miniature-body * {
+    scrollbar-width: none;
+  }
+  .miniature-body .control-row,
+  .miniature-body .compare-options,
+  .miniature-body .point-info,
+  .miniature-body .footnote,
+  .miniature-body figcaption,
+  .miniature-body .map-toolbar,
+  .miniature-body .layer-tools,
+  .miniature-body .lab-date,
+  .miniature-body .axis-tools,
+  .miniature-body .histogram-tools,
+  .miniature-body .inspector > .scene-select,
+  .miniature-body .inspector > .timeline {
+    display: none;
+  }
+  .miniature-body .chart,
+  .miniature-body .table-shell {
+    border-color: transparent;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .miniature-body .series-tools {
+    margin-bottom: 4px;
+  }
+  .miniature-body .result-panel {
+    border-radius: 13px;
+  }
+  .miniature-body .result {
+    min-height: 195px;
+  }
+  .miniature-body .image-canvas {
+    align-items: flex-start;
+  }
+  .miniature-body .image-button img {
+    max-height: 315px;
+  }
+  .miniature-body .readings,
+  .miniature-body .point-info {
+    font-size: 14px;
+  }
+  .miniature-body .plot {
+    min-width: 0 !important;
+  }
+  .miniature-body .lab-slider {
+    margin: 0 0 5px;
+  }
+  .miniature-body .table-shell {
+    max-height: none;
+  }
+  .miniature-body .measurements {
+    margin-top: 8px;
+  }
+  .miniature-body .series-tools > button {
+    font-size: 15px;
+  }
+  .miniature-body .call-row > button:last-child {
+    font-size: 15px;
+  }
+  .miniature-body .diff-scroll {
+    max-height: none;
+  }
+  .miniature-body .plot text {
+    font-weight: 500;
+  }
+  .miniature-body .lab .lab-picks {
+    display: none;
+  }
+  .miniature-body .lab .live-values {
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .miniature[data-shot='A04'] .plot,
+  .miniature[data-shot='B02'] .plot,
+  .miniature[data-shot='B04'] .plot {
+    max-width: 800px !important;
+  }
+  .miniature[data-shot='D03'] .plot {
+    max-width: 514px !important;
+  }
+  .miniature[data-shot='A08'] .miniature-body,
+  .miniature[data-shot='B05'] .miniature-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .miniature[data-shot='A08'] .chart,
+  .miniature[data-shot='B05'] .chart {
+    width: 100%;
+    flex: none;
+  }
+  .miniature[data-shot='B05'] .miniature-body > :not(.chart),
+  .miniature[data-shot='A08'] .miniature-body > :not(.chart) {
+    display: none;
+  }
+  .miniature[data-shot='A02'] .miniature-body,
+  .miniature[data-shot='B06'] .miniature-body,
+  .miniature[data-shot='D04'] .miniature-body,
+  .miniature[data-shot='E06'] .miniature-body {
+    padding-top: 37px;
+  }
+  .miniature[data-shot='C07'] .miniature-body .chips,
+  .miniature[data-shot='D07'] .miniature-body .queue-tools {
+    display: none;
+  }
+}

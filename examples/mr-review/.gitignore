@@ -1,0 +1,13 @@
+node_modules/
+.scratch/
+artifacts/
+dist/
+lib/
+.local/
+*.log
+*.tsbuildinfo
+.preview.json
+*.local.json
+*.private.json
+*.private.review.json
+*.tgz
