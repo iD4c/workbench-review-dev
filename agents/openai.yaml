@@ -1,7 +1,7 @@
 interface:
   display_name: "workbench-review-dev"
-  short_description: "用空间布局和联动视图呈现程序流程、数据交接与异常，按项目依据逐处核对"
-  default_prompt: "使用 $workbench-review-dev 为当前功能做只读审阅工作台，结合项目材料梳理我要理解的关系，让我能从全貌定位到具体依据。"
+  short_description: "在可拖动缩放的分层画布上审阅项目，选中节点核对详情，沿箭头深入局部"
+  default_prompt: "使用 $workbench-review-dev 为当前功能搭建只读审阅工作台，逐层用横纵坐标表达关键关系，让我能选中节点核对证据，点箭头进入下一级。"
 
 policy:
   allow_implicit_invocation: false

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>批量导入 · Workbench 交互样例</title>
+<style>
+* { box-sizing: border-box }
+:root { --line: #dce4e1; --accent: #186251; --soft: #e3f2ec; --muted: #576c67 }
+body { margin: 0; height: 100dvh; display: grid; grid-template-columns: clamp(166px, 15vw, 240px) minmax(0, 1fr) clamp(280px, 23vw, 392px); color: #19342e; font: 14px/1.6 system-ui, sans-serif }
+button { font: inherit; color: inherit; border: 0; background: transparent; border-radius: 7px; padding: 5px 10px; cursor: pointer }
+button:hover { background: #12755b14 }
+button:focus-visible, #viewport:focus-visible { outline: 3px solid #4192bb; outline-offset: -3px }
+button[aria-current] { background: var(--soft); color: var(--accent); font-weight: 650 }
+small, .muted { color: var(--muted); font-size: 12px }
+h1, h2, p { margin: 0 }
+h1 { font-size: 18px }
+h2 { font-size: 22px; margin: 6px 0 }
+nav, aside, main { min-height: 0; min-width: 0 }
+nav, aside { overflow: auto; padding: 22px 18px }
+nav { display: flex; flex-direction: column; gap: 6px; background: #f6f9f8; border-right: 1px solid var(--line) }
+nav small { margin-bottom: 22px }
+nav button { text-align: left; padding: 9px 12px }
+nav p { margin-top: auto; padding-top: 16px }
+main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto }
+header, footer { padding: 12px 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+header { border-bottom: 1px solid var(--line) }
+#crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px }
+#crumbs button { color: var(--accent); padding: 2px 6px }
+#axes { margin-left: auto; color: var(--muted); font-size: 13px }
+footer { border-top: 1px solid var(--line); padding-block: 9px; gap: 4px }
+footer button { font-size: 13px; min-width: 32px }
+#scale { font-variant-numeric: tabular-nums; min-width: 58px }
+#scale, #plus, #minus { background: #f0f5f3 }
+#plus, #minus { font-size: 18px; line-height: 22px }
+#hint { flex: 1 1 180px }
+#viewport { position: relative; overflow: clip; cursor: grab; background: radial-gradient(#d3dfda 1px, transparent 1px) 0 0 / 18px 18px #f8faf9; touch-action: none; user-select: none }
+#viewport.dragging { cursor: grabbing }
+#world { position: absolute; top: 0; left: 0; transform-origin: 0 0; display: grid; background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 8px 26px #1842380a }
+.axis, .lane { display: grid; place-items: center; font-weight: 600; color: #49615a; background: #f0f6f3; border: 1px solid white }
+.axis { z-index: 1 }
+.axis.column { translate: 0 var(--shift-y) }
+.axis.row { translate: var(--shift-x) 0 }
+.axis.corner { translate: var(--shift-x) var(--shift-y); z-index: 2 }
+.lane { border-top: 1px solid var(--line); background: #fbfcfb }
+.lane.alt { background: #f4f8f6 }
+svg { position: absolute; inset: 0; pointer-events: none }
+.item { display: flex; place-self: center; position: relative; width: 162px; height: 76px; border-radius: 11px; border: 1px solid #b7cbc3; background: white; box-shadow: 0 2px 4px #0e352810 }
+.item button { border-radius: 10px }
+.item button:first-child { flex: 1; padding: 4px }
+.item span { display: block; font-size: 12px; opacity: .85 }
+.item .enter { border-radius: 0 10px 10px 0; border-left: 1px solid #68968966; background: var(--soft); color: var(--accent); font-size: 23px; min-width: 35px }
+.item .enter:hover { background: #c4e5da }
+.item.selected { background: var(--accent); color: white; border-color: var(--accent) }
+.selected .enter { color: white; background: #ffffff18 }
+.selected .enter:hover { background: #ffffff38 }
+aside { border-left: 1px solid var(--line); overflow-wrap: anywhere }
+#where { color: var(--accent); font-size: 13px; font-weight: 600 }
+dl { margin: 20px 0 }
+dt { margin: 16px 0 4px; color: var(--muted); font-size: 12px; font-weight: 600 }
+dd { margin: 0; white-space: pre-wrap }
+#evidence { background: #f2f6f4; padding: 12px; border-radius: 8px; font: 13px/1.65 ui-monospace, monospace }
+@media (max-width: 940px) {
+  body { grid-template-columns: minmax(0, 1fr) 260px; grid-template-rows: auto minmax(0, 1fr) }
+  nav { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line) }
+  nav small { margin: 0 auto 0 0 }
+  nav p { display: none }
+}
+@media (max-width: 700px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(320px, 1fr) minmax(160px, 30dvh) }
+  header, footer, aside { padding: 8px 12px }
+  aside { border-top: 1px solid var(--line) }
+  #hint { display: none }
+}
+</style>
+<nav aria-label="审阅主题">
+  <h1>批量导入</h1><small>交互样例 · 模拟数据</small>
+  <button data-root="flow">处理流程</button>
+  <button data-root="compare">提交核对</button>
+  <p class="muted">选中节点核对依据。点节点右侧的 › 查看内部步骤。</p>
+</nav>
+<main>
+  <header><div id="crumbs" role="navigation" aria-label="层级路径"></div><div id="axes"></div></header>
+  <div id="viewport" tabindex="0" role="region" aria-label="画布。方向键平移，加减键缩放，0 适应全图"><div id="world"></div></div>
+  <footer>
+    <small id="hint">拖动空白处平移 · 滚轮缩放</small>
+    <button id="minus" aria-label="缩小">−</button><button id="scale" title="恢复到 100%" aria-label="恢复原尺寸"></button><button id="plus" aria-label="放大">+</button>
+    <button id="fit">适应全图</button><button id="locate">定位选中项</button>
+  </footer>
+</main>
+<aside aria-label="详情" aria-live="polite">
+  <small>当前选择</small>
+  <h2 id="title"></h2>
+  <div id="where"></div>
+  <dl><dt>输入</dt><dd id="input"></dd><dt>结果</dt><dd id="output"></dd><dt>如何判断</dt><dd id="rule"></dd><dt>样例依据</dt><dd id="evidence"></dd></dl>
+</aside>
+<script>
+'use strict'
+// 示例中的回执与提交记录来自两份材料。接入项目时将整个样例数据段换成项目只读数据。
+const rows = [
+  { line: 16, attempts: ['成功'], commits: ['W-16'] },
+  { line: 17, attempts: ['等待超时', '成功'], commits: ['W-17a', 'W-17b'] },
+  { line: 18, attempts: ['拒绝写入'], commits: [] }
+]
+const rowLabels = rows.map(r => '第 ' + r.line + ' 行')
+const views = {
+  flow: {
+    name: '处理流程', axes: '处理阶段 →　执行方 ↓', start: 'write',
+    columns: ['读取', '校验', '调度', '写入', '汇总', '反馈'], lanes: ['浏览器', '导入服务', '写入进程'],
+    items: [
+      { id: 'read', x: 0, y: 0, title: '读取文件', caption: '3 行样本', input: 'orders.csv', output: '原始行号 16、17、18', rule: '保留行号，以便贯穿各次重试。', evidence: 'orders.csv · L16–18' },
+      { id: 'check', x: 1, y: 1, title: '字段校验', caption: '3 行通过', input: '3 行原文', output: '3 条候选记录', rule: '此处只校验格式，写入时仍可能被拒绝。', evidence: 'validate · accepted = 3' },
+      { id: 'queue', x: 2, y: 1, title: '分配批次', caption: '批次 B-07', input: '3 条候选记录', output: 'B-07 · 3 个写入任务', rule: '同一次重试沿用批次和原始行号。', evidence: 'queue · B-07 / 16, 17, 18' },
+      { id: 'write', x: 3, y: 2, title: '写入记录', caption: '3 行 · 4 次尝试', child: 'attempts', input: 'B-07 · 第 16 至 18 行', output: '第 17 行首次超时，随后重试成功。', rule: '点右侧箭头逐次核对回执。要判断是否重复写入，再到左侧「提交核对」按原始行号比对独立提交。', evidence: 'attempts · B-07\n16 × 1　17 × 2　18 × 1' },
+      { id: 'collect', x: 4, y: 1, title: '汇总回执', caption: '成功 2 行', input: '4 条尝试回执', output: '成功 2 行，拒绝 1 行', rule: '按原始行取最后一条回执。最终成功行数无法说明提交次数。', evidence: 'receipts · 16 成功 / 17 成功 / 18 拒绝' },
+      { id: 'show', x: 5, y: 0, title: '展示结果', caption: '1 行待处理', input: '汇总回执', output: '第 18 行被拒绝', rule: '回到写入记录可核对各次尝试。', evidence: 'report · rejected = [18]' }
+    ],
+    edges: [['read','check'], ['check','queue'], ['queue','write'], ['write','collect'], ['collect','show']]
+  },
+  attempts: {
+    name: '写入记录', axes: '尝试顺序 →　原始行号 ↓', start: '17-0', columns: ['首次写入', '第一次重试'], lanes: rowLabels,
+    items: rows.flatMap((r, y) => [0, 1].map(x => ({
+      id: r.line + '-' + x, x, y, title: r.attempts[x] || '不适用', caption: rowLabels[y],
+      input: 'B-07 · ' + rowLabels[y], output: r.attempts[x] || '未安排重试',
+      rule: r.attempts[x] === '等待超时' ? '调用方没有及时收到回执。首次写入是否生效，要查提交记录。' :
+        r.attempts[x] ? '本例仅对超时任务重试一次。' : '首次写入已有明确结果，按本例规则不再重试。',
+      evidence: r.attempts[x] ? 'attempts · B-07 / ' + r.line + ' / ' + (x + 1) : 'retryPolicy · timeout only'
+    })))
+  },
+  compare: {
+    name: '提交核对', axes: '证据来源 →　原始行号 ↓', start: '17-1', columns: ['最终回执', '独立提交'], lanes: rowLabels,
+    items: rows.flatMap((r, y) => [0, 1].map(x => ({
+      id: r.line + '-' + x, x, y, title: x ? r.commits.length + ' 次提交' : r.attempts.at(-1), caption: rowLabels[y],
+      input: 'B-07 · ' + rowLabels[y], output: '最终回执为' + r.attempts.at(-1) + '，有 ' + r.commits.length + ' 条独立提交。',
+      rule: r.commits.length > 1 ? '同一原始行对应两个不同的有效写入编号。本例要求每行最多写入一次，因此第 17 行重复写入。' : '本例提供完整提交清单。清单不完整时应当标记未知。',
+      evidence: 'receipts · ' + r.attempts.join(' → ') + '\ncommits · ' + (r.commits.join(', ') || '无')
+    })))
+  }
+}
+// 样例数据结束
+const $ = id => document.getElementById(id)
+const viewport = $('viewport'), world = $('world')
+const col = 208, row = 142, left = 104, topGap = 50
+const states = new Map()
+let path = [], view, state, width, height, drag
+function element(parent, tag, label, cls) {
+  const el = document.createElement(tag)
+  if (label != null) el.textContent = label
+  if (cls) el.className = cls
+  parent.append(el)
+  return el
+}
+function place(el, x, y) {
+  el.style.gridColumn = x + 2
+  el.style.gridRow = y + 2
+}
+function renderGraph() {
+  world.replaceChildren()
+  width = left + view.columns.length * col
+  height = topGap + view.lanes.length * row
+  world.style.gridTemplateColumns = left + 'px repeat(' + view.columns.length + ', ' + col + 'px)'
+  world.style.gridTemplateRows = topGap + 'px repeat(' + view.lanes.length + ', ' + row + 'px)'
+  place(element(world, 'div', '', 'axis corner'), -1, -1)
+  view.columns.forEach((c, i) => place(element(world, 'div', c, 'axis column'), i, -1))
+  view.lanes.forEach((l, i) => {
+    place(element(world, 'div', l, 'axis row'), -1, i)
+    const lane = element(world, 'div', '', i % 2 ? 'lane alt' : 'lane')
+    lane.style.gridArea = (i + 2) + ' / 2 / span 1 / -1'
+  })
+  // 这里的泳道示例只有相邻列之间的有向边。复杂图按项目真实拓扑布线。
+  const byId = new Map(view.items.map(item => [item.id, item]))
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('width', width)
+  svg.setAttribute('height', height)
+  svg.setAttribute('aria-hidden', 'true')
+  world.append(svg)
+  for (const [from, to] of view.edges || []) {
+    const a = byId.get(from), b = byId.get(to)
+    const x = left + (a.x + 1) * col, y = topGap + (a.y + .5) * row, dy = (b.y - a.y) * row
+    const edge = document.createElementNS(svg.namespaceURI, 'path')
+    edge.setAttribute('d', 'M' + (x - 23) + ' ' + y + 'h23v' + dy + 'h21m-6 -5l6 5 -6 5')
+    edge.setAttribute('fill', 'none')
+    edge.setAttribute('stroke', '#64877b')
+    edge.setAttribute('stroke-width', '2')
+    svg.append(edge)
+  }
+  for (const item of view.items) {
+    const card = element(world, 'div', '', 'item')
+    place(card, item.x, item.y)
+    const pick = element(card, 'button')
+    pick.dataset.id = item.id
+    element(pick, 'strong', item.title)
+    element(pick, 'span', item.caption)
+    pick.onclick = () => select(item.id)
+    if (item.child) {
+      const enter = element(card, 'button', '›', 'enter')
+      enter.title = '进入' + item.title
+      enter.setAttribute('aria-label', enter.title)
+      enter.onclick = () => {
+        select(item.id)
+        openView([...path, item.child])
+      }
+    }
+    card.addEventListener('focusin', e => {
+      if (!e.target.matches(':focus-visible')) return
+      const r = card.getBoundingClientRect(), box = viewport.getBoundingClientRect()
+      if (r.right <= box.left + left * state.scale || r.left >= box.right ||
+          r.bottom <= box.top + topGap * state.scale || r.top >= box.bottom) center(item)
+    })
+  }
+}
+function selection() {
+  return view.items.find(item => item.id === state.id)
+}
+function select(id) {
+  state.id = id
+  for (const button of world.querySelectorAll('[data-id]')) {
+    const active = button.dataset.id === id
+    button.setAttribute('aria-pressed', active)
+    button.parentElement.classList.toggle('selected', active)
+  }
+  const item = selection()
+  for (const key of ['title', 'input', 'output', 'rule', 'evidence']) $(key).textContent = item[key]
+  $('where').textContent = view.columns[item.x] + ' / ' + view.lanes[item.y]
+  document.querySelector('aside').scrollTop = 0
+}
+function openView(next, returning = false) {
+  path = next
+  view = views[path.at(-1)]
+  const key = path.join('/')
+  const saved = states.get(key)
+  state = saved || { id: view.start, x: 0, y: 0, scale: 1 }
+  states.set(key, state)
+  for (const button of document.querySelectorAll('[data-root]')) {
+    if (button.dataset.root === path[0]) button.setAttribute('aria-current', 'page')
+    else button.removeAttribute('aria-current')
+  }
+  $('crumbs').replaceChildren()
+  path.forEach((id, i) => {
+    if (i) element($('crumbs'), 'span', ' / ', 'muted')
+    if (i === path.length - 1) element($('crumbs'), 'strong', views[id].name)
+    else element($('crumbs'), 'button', views[id].name).onclick = () => openView(path.slice(0, i + 1), true)
+  })
+  $('axes').textContent = view.axes
+  renderGraph()
+  select(state.id)
+  if (saved) paint()
+  else if (fitScale() < .8) center(selection())
+  else fit()
+  const target = (returning && world.querySelector('.selected .enter')) || viewport
+  target.focus({ preventScroll: true })
+}
+function paint() {
+  world.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px) scale(' + state.scale + ')'
+  // Keep labels aligned with the visible lanes when their original headings leave the viewport.
+  const pinned = viewport.clientWidth >= (left + col) * state.scale && viewport.clientHeight >= (topGap + row) * state.scale
+  world.style.setProperty('--shift-x', (pinned ? Math.max(0, Math.min(width - left, -state.x / state.scale)) : 0) + 'px')
+  world.style.setProperty('--shift-y', (pinned ? Math.max(0, Math.min(height - topGap, -state.y / state.scale)) : 0) + 'px')
+  $('scale').textContent = Math.round(state.scale * 100) + '%'
+}
+function center(item) {
+  state.x = viewport.clientWidth / 2 - (left + (item.x + .5) * col) * state.scale
+  state.y = viewport.clientHeight / 2 - (topGap + (item.y + .5) * row) * state.scale
+  paint()
+}
+function fitScale() {
+  return Math.max(.01, Math.min(1, (viewport.clientWidth - 40) / width, (viewport.clientHeight - 40) / height))
+}
+function fit() {
+  state.scale = fitScale()
+  state.x = (viewport.clientWidth - width * state.scale) / 2
+  state.y = (viewport.clientHeight - height * state.scale) / 2
+  paint()
+}
+function zoom(scale, x = viewport.clientWidth / 2, y = viewport.clientHeight / 2) {
+  const next = Math.max(Math.min(.25, fitScale()), Math.min(3, scale))
+  const ratio = next / state.scale
+  state.x = x - (x - state.x) * ratio
+  state.y = y - (y - state.y) * ratio
+  state.scale = next
+  paint()
+}
+viewport.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey || !e.deltaY) return
+  e.preventDefault()
+  if (drag) return
+  const rect = viewport.getBoundingClientRect()
+  const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1)
+  zoom(state.scale * Math.exp(-delta * .0015), e.clientX - rect.left, e.clientY - rect.top)
+}, { passive: false })
+viewport.onpointerdown = e => {
+  if (e.button !== 0 || !e.isPrimary || e.target.closest('button')) return
+  viewport.setPointerCapture(e.pointerId)
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: state.x, ty: state.y }
+}
+viewport.onpointermove = e => {
+  if (drag?.id !== e.pointerId) return
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+  if (!drag.moved && Math.hypot(dx, dy) < 4) return
+  drag.moved = true
+  viewport.classList.add('dragging')
+  state.x = drag.tx + dx
+  state.y = drag.ty + dy
+  paint()
+}
+viewport.onlostpointercapture = viewport.onpointercancel = viewport.onpointerup = e => {
+  if (drag?.id !== e.pointerId) return
+  drag = null
+  viewport.classList.remove('dragging')
+}
+viewport.onkeydown = e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  switch (e.key) {
+    case 'ArrowLeft': state.x += 48; break
+    case 'ArrowRight': state.x -= 48; break
+    case 'ArrowUp': state.y += 48; break
+    case 'ArrowDown': state.y -= 48; break
+    case '+': case '=': zoom(state.scale * 1.2); break
+    case '-': zoom(state.scale / 1.2); break
+    case '0': fit(); break
+    default: return
+  }
+  e.preventDefault()
+  paint()
+}
+$('plus').onclick = () => zoom(state.scale * 1.2)
+$('minus').onclick = () => zoom(state.scale / 1.2)
+$('scale').onclick = () => zoom(1)
+$('fit').onclick = fit
+$('locate').onclick = () => center(selection())
+for (const button of document.querySelectorAll('[data-root]')) button.onclick = () => openView([button.dataset.root])
+openView(['flow'])
+let previousWidth = viewport.clientWidth, previousHeight = viewport.clientHeight
+new ResizeObserver(() => {
+  if (previousWidth === viewport.clientWidth && previousHeight === viewport.clientHeight) return
+  previousWidth = viewport.clientWidth
+  previousHeight = viewport.clientHeight
+  center(selection())
+}).observe(viewport)
+</script>
+</html>
