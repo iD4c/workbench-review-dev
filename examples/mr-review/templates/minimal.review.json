@@ -1,0 +1,53 @@
+{
+  "id": "shipping-8",
+  "repo": "example/shipping",
+  "number": 8,
+  "title": "订单满 100 元免运费",
+  "summary": "以下是教学样例。金额刚好到 100 元时应免运费，取消商品后按剩余金额重新计算。",
+  "labels": {
+    "领域": ["订单", "运费"],
+    "改动": ["缺陷修复"],
+    "验证方式": ["示例数据"]
+  },
+  "scenarios": [
+    {
+      "id": "threshold",
+      "label": "在免运费门槛附近增减商品",
+      "tags": ["边界金额"],
+      "input": { "免运费门槛": 100, "常规运费": 8 },
+      "unit": "元",
+      "measure": "运费",
+      "steps": [
+        { "label": "订单 99 元", "before": 8, "after": 8, "expected": 8 },
+        { "label": "增加 1 元", "before": 8, "after": 0, "expected": 0 },
+        { "label": "撤销增加", "before": 8, "after": 8, "expected": 8 }
+      ]
+    },
+    {
+      "id": "coupon",
+      "label": "用券后实付 95 元",
+      "input": { "原价": 100, "抵扣": 5 },
+      "note": "需要确认满减规则采用原价还是实付金额。",
+      "unit": "元",
+      "measure": "运费",
+      "before": 8,
+      "after": 0
+    }
+  ],
+  "findings": [
+    {
+      "kind": "修复验证",
+      "title": "恰好 100 元时免运费",
+      "body": "旧版仍收 8 元，新版收 0 元。撤销增加后两版都收 8 元。",
+      "anchors": [{ "scene": "threshold", "step": 2, "label": "查看门槛" }]
+    },
+    {
+      "kind": "待确认",
+      "title": "优惠券改变了实付金额",
+      "body": "两版对优惠券的处理有差异，现有约定没有说明按哪个金额计算。",
+      "anchors": [{ "scene": "coupon" }]
+    }
+  ],
+  "initial": { "case": "threshold", "step": 2 },
+  "views": ["D01", "B05", "C08"]
+}

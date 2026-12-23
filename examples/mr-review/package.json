@@ -1,0 +1,80 @@
+{
+  "name": "review-workbench",
+  "version": "0.2.0",
+  "description": "本地代码审阅工作台和 React 组件库",
+  "private": true,
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./style.css": "./lib/style.css",
+    "./collect": {
+      "types": "./scripts/collect.d.mts",
+      "import": "./scripts/collect.mjs"
+    },
+    "./render": {
+      "types": "./scripts/render.d.mts",
+      "import": "./scripts/render.mjs"
+    },
+    "./template": "./templates/minimal.review.json"
+  },
+  "bin": {
+    "review-collect": "scripts/collect.mjs",
+    "review-render": "scripts/render.mjs"
+  },
+  "files": [
+    "lib",
+    "app/document.mjs",
+    "scripts/capture.mjs",
+    "scripts/collect.mjs",
+    "scripts/collect.d.mts",
+    "scripts/render.mjs",
+    "scripts/render.d.mts",
+    "docs",
+    "templates/minimal.review.json",
+    "THIRD_PARTY.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/library.mjs",
+    "demo": "node scripts/demo.mjs",
+    "reference": "node --import tsx scripts/reference.mjs",
+    "collect": "node scripts/collect.mjs",
+    "render": "node scripts/render.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --import tsx --test tests/*.test.ts tests/*.test.mjs",
+    "test:browser": "npm run build && npm run demo && node tests/browser.mjs",
+    "check": "npm run typecheck && npm test && npm run demo && node tests/browser.mjs"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "semi": false,
+    "printWidth": 115
+  },
+  "peerDependencies": {
+    "react": ">=18.3",
+    "react-dom": ">=18.3"
+  },
+  "dependencies": {
+    "lucide-react": "1.71.0"
+  },
+  "devDependencies": {
+    "@dagrejs/dagre": "3.1.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "prettier": "^3.7.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "^4.21.0",
+    "typescript": "5.9.3"
+  }
+}

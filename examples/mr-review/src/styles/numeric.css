@@ -1,0 +1,68 @@
+.rw {
+  .series-tools,
+  .metric-bar {
+    margin-bottom: 12px;
+  }
+  .series-tools > button {
+    padding: 5px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    min-height: 30px;
+    background: var(--surface2);
+  }
+  .series-tools > button.off {
+    opacity: 0.52;
+    text-decoration: line-through;
+  }
+  .series-tools > button > span {
+    width: 17px;
+    height: 0;
+    border-top: 2px solid currentColor;
+    position: relative;
+  }
+  .series-tools > button > span:after {
+    position: absolute;
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    top: -4px;
+    left: 5px;
+  }
+  .series-tools > button > span.dashed {
+    border-top-style: dashed;
+  }
+  .series-tools > button > span.dashed:after {
+    border-radius: 1px;
+  }
+  .metric-bar {
+    font-size: 12px;
+  }
+  .numeric-legend {
+    padding: 0 0 10px;
+  }
+  .histogram-tools {
+    justify-content: flex-end;
+    margin-top: -36px;
+    margin-bottom: 8px;
+  }
+  .scatter .plot {
+    max-width: 645px !important;
+  }
+  .scatter .plot-scroll {
+    max-height: none;
+  }
+  .histogram-tools .btn {
+    width: 26px;
+    height: 26px;
+  }
+}
+@container work (max-width:620px) {
+  .rw .histogram-tools {
+    margin-top: 0;
+    justify-content: flex-start;
+  }
+}

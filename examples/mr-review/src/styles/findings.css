@@ -1,0 +1,83 @@
+.rw {
+  .findings {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .report-findings {
+    padding-top: 16px;
+  }
+  .finding {
+    padding: 16px 22px 19px;
+    border-bottom: 1px solid var(--border);
+  }
+  .finding:last-child {
+    border-bottom: none;
+  }
+  .finding:focus-within {
+    box-shadow: inset 2px 0 var(--ink);
+  }
+  .finding-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.55;
+    margin: 7px 0 3px;
+    overflow-wrap: anywhere;
+  }
+  .finding-title svg {
+    opacity: 0.5;
+  }
+  .finding-title:hover {
+    color: var(--accent);
+  }
+  .finding p {
+    max-width: 86em;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+  }
+  .finding .advice {
+    color: var(--muted);
+  }
+  .finding .advice b {
+    margin-right: 9px;
+    color: var(--text);
+    font-size: 12px;
+  }
+  .finding-anchors {
+    margin-top: 14px;
+  }
+  .finding-code {
+    margin-top: 11px;
+    gap: 7px 15px;
+    color: var(--muted);
+  }
+  .finding-code button {
+    font: 11.5px/1.6 var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .finding-code button:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+@container work (max-width:660px) {
+  .rw .finding {
+    padding: 12px 13px 16px;
+  }
+  .rw .finding-title {
+    font-size: 14.5px;
+  }
+  .rw .finding-code {
+    gap: 6px 10px;
+  }
+  .rw .finding p {
+    font-size: 12px;
+  }
+  .rw .finding .identifier {
+    max-width: 135px;
+  }
+  .rw .view-tabs small {
+    display: none;
+  }
+}
