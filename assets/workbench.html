@@ -18,8 +18,11 @@ h2 { font-size: 22px; margin: 6px 0 }
 nav, aside, main { min-height: 0; min-width: 0 }
 nav, aside { overflow: auto; padding: 22px 18px }
 nav { display: flex; flex-direction: column; gap: 6px; background: #f6f9f8; border-right: 1px solid var(--line) }
-nav small { margin-bottom: 22px }
+nav small { margin-bottom: 10px }
+nav section { display: grid; gap: 4px; margin-top: 12px }
+nav h2 { margin: 0 0 4px 12px; font-size: 12px; color: var(--muted); font-weight: 600 }
 nav button { text-align: left; padding: 9px 12px }
+nav button[aria-pressed="true"] { background: var(--soft); color: var(--accent); font-weight: 650 }
 nav p { margin-top: auto; padding-top: 16px }
 main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto }
 header, footer { padding: 12px 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
@@ -84,6 +87,9 @@ dd { margin: 0; white-space: pre-wrap }
   body { grid-template-columns: minmax(0, 1fr) 260px; grid-template-rows: auto minmax(0, 1fr) }
   nav { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line) }
   nav small { margin: 0 auto 0 0 }
+  nav section { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0 }
+  nav button { padding: 5px 8px }
+  nav h2 { margin: 0 6px 0 0 }
   nav p { display: none }
 }
 @media (max-width: 700px) {
@@ -93,10 +99,20 @@ dd { margin: 0; white-space: pre-wrap }
   #hint { display: none }
 }
 </style>
-<nav aria-label="审阅主题">
+<nav aria-label="观察维度与业务场景">
   <h1>批量导入</h1><small>交互样例 · 模拟数据</small>
-  <button data-root="flow">处理流程</button>
-  <button data-root="compare">提交核对</button>
+  <section aria-labelledby="dimension-label">
+    <h2 id="dimension-label">观察维度</h2>
+    <button data-dimension="flow">处理流程</button>
+    <button data-dimension="compare">提交核对</button>
+  </section>
+  <section aria-labelledby="scenario-label">
+    <h2 id="scenario-label">业务场景</h2>
+    <button data-scenario="all">全部场景</button>
+    <button data-scenario="first">首次成功</button>
+    <button data-scenario="retry">超时重试</button>
+    <button data-scenario="rejected">写入被拒</button>
+  </section>
   <p class="muted">选中节点核对依据。点节点右侧的 › 查看内部步骤。</p>
 </nav>
 <main>
@@ -109,7 +125,7 @@ dd { margin: 0; white-space: pre-wrap }
   </footer>
 </main>
 <aside aria-label="详情" aria-live="polite">
-  <small>当前选择</small>
+  <small id="scope"></small>
   <h2 id="title"></h2>
   <div id="where"></div>
   <button id="files-button" aria-haspopup="dialog" aria-controls="files-dialog" disabled>
@@ -133,37 +149,6 @@ if (typeof batchRows === 'undefined') {
   document.getElementById('where').textContent = '未加载 import-example.js，请将它与 workbench.html 放在同一目录后刷新。'
   throw new Error('Missing import-example.js')
 }
-const rows = batchRows
-const rowLabels = rows.map(r => '第 ' + r.line + ' 行')
-const views = {
-  flow: {
-    name: '处理流程', axes: '处理阶段 →　执行方 ↓', start: 'write',
-    columns: ['读取', '校验', '调度', '写入', '汇总', '反馈'], lanes: ['浏览器', '导入服务', '写入进程'],
-    items: [
-      { id: 'read', x: 0, y: 0, title: '读取文件', caption: '3 行样本', input: 'orders.csv', output: '原始行号 16、17、18', rule: '保留行号，以便贯穿各次重试。', evidence: 'orders.csv · L16–18' },
-      { id: 'check', x: 1, y: 1, title: '字段校验', caption: '3 行通过', input: '3 行原文', output: '3 条候选记录', rule: '此处只校验格式，写入时仍可能被拒绝。', evidence: 'validate · accepted = 3' },
-      { id: 'queue', x: 2, y: 1, title: '分配批次', caption: '批次 B-07', input: '3 条候选记录', output: 'B-07 · 3 个写入任务', rule: '同一次重试沿用批次和原始行号。', evidence: 'queue · B-07 / 16, 17, 18' },
-      { id: 'write', x: 3, y: 2, title: '写入记录', child: 'attempts', input: 'B-07 · 第 16 至 18 行', output: '第 17 行首次超时，随后重试成功。', rule: '点右侧箭头逐次核对回执。要判断是否重复写入，再到左侧「提交核对」按原始行号比对独立提交。', ...summarizeWrites(rows) },
-      { id: 'collect', x: 4, y: 1, title: '汇总回执', caption: '成功 2 行', input: '4 条尝试回执', output: '成功 2 行，拒绝 1 行', rule: '按原始行取最后一条回执。最终成功行数无法说明提交次数。', evidence: 'receipts · 16 成功 / 17 成功 / 18 拒绝' },
-      { id: 'show', x: 5, y: 0, title: '展示结果', caption: '1 行待处理', input: '汇总回执', output: '第 18 行被拒绝', rule: '回到写入记录可核对各次尝试。', evidence: 'report · rejected = [18]' }
-    ],
-    edges: [['read','check'], ['check','queue'], ['queue','write'], ['write','collect'], ['collect','show']]
-  },
-  attempts: {
-    name: '写入记录', axes: '尝试顺序 →　原始行号 ↓', start: '17-0', columns: ['首次写入', '第一次重试'], lanes: rowLabels,
-    items: rows.flatMap((r, y) => [0, 1].map(x => ({
-      id: r.line + '-' + x, x, y, caption: rowLabels[y], input: 'B-07 · ' + rowLabels[y],
-      ...describeAttempt(r, x)
-    })))
-  },
-  compare: {
-    name: '提交核对', axes: '证据来源 →　原始行号 ↓', start: '17-1', columns: ['最终回执', '独立提交'], lanes: rowLabels,
-    items: rows.flatMap((r, y) => [0, 1].map(x => ({
-      id: r.line + '-' + x, x, y, caption: rowLabels[y], input: 'B-07 · ' + rowLabels[y],
-      ...compareCommits(r, x)
-    })))
-  }
-}
 function sampleFile(url, symbol, code) {
   const { protocol, pathname, hostname } = new URL(url)
   const path = decodeURIComponent(pathname)
@@ -175,23 +160,66 @@ function sampleFile(url, symbol, code) {
   return { name: path.split('/').at(-1) || 'workbench.html', fullPath, symbol, code }
 }
 const definitions = document.currentScript.textContent.split('\n')
-for (const [key, group] of Object.entries(views)) {
-  for (const item of group.items) {
-    const fn = key === 'compare' ? compareCommits : key === 'attempts' ? describeAttempt :
-      item.id === 'write' ? summarizeWrites : null
-    item.files = []
-    if (fn) item.files.push(sampleFile(document.getElementById('batch-source').src, fn.name, fn.toString()))
-    if (key === 'flow') {
-      const line = definitions.find(s => s.includes("id: '" + item.id + "',"))
-      item.files.push(sampleFile(location.href, 'views.flow · ' + item.id, line?.trim()))
+function buildViews(scenario) {
+  const rows = batchRows.filter(r => scenario === 'all' || r.scenario === scenario)
+  const rowLabels = rows.map(r => '第 ' + r.line + ' 行')
+  const lines = rows.map(r => r.line).join('、')
+  const attempts = rows.reduce((total, r) => total + r.attempts.length, 0)
+  const rejected = rows.filter(r => r.attempts.at(-1) === '拒绝写入').map(r => r.line)
+  const success = rows.length - rejected.length
+  const focusLine = rows.find(r => r.scenario === 'retry')?.line ?? rows[0].line
+  const views = {
+    flow: {
+      name: '处理流程', axes: '处理阶段 →　执行方 ↓', start: 'write',
+      columns: ['读取', '校验', '调度', '写入', '汇总', '反馈'], lanes: ['浏览器', '导入服务', '写入进程'],
+      items: [
+        { id: 'read', x: 0, y: 0, title: '读取文件', caption: rows.length + ' 行样本', input: 'orders.csv', output: '原始行号 ' + lines, rule: '保留行号，以便贯穿各次重试。', evidence: 'orders.csv · ' + lines },
+        { id: 'check', x: 1, y: 1, title: '字段校验', caption: rows.length + ' 行通过', input: rows.length + ' 行原文', output: rows.length + ' 条候选记录', rule: '此处只校验格式，写入时仍可能被拒绝。', evidence: 'validate · accepted = ' + rows.length },
+        { id: 'queue', x: 2, y: 1, title: '分配批次', caption: '批次 B-07', input: rows.length + ' 条候选记录', output: 'B-07 · ' + rows.length + ' 个写入任务', rule: '同一次重试沿用批次和原始行号。', evidence: 'queue · B-07 / ' + lines },
+        { id: 'write', x: 3, y: 2, title: '写入记录', child: 'attempts', input: 'B-07 · 原始行号 ' + lines, rule: '点右侧箭头逐次核对回执。要判断是否重复写入，再到左侧「提交核对」按原始行号比对独立提交。', ...summarizeWrites(rows) },
+        { id: 'collect', x: 4, y: 1, title: '汇总回执', caption: '成功 ' + success + ' 行', input: attempts + ' 条尝试回执', output: '成功 ' + success + ' 行，拒绝 ' + rejected.length + ' 行', rule: '按原始行取最后一条回执。最终成功行数无法说明提交次数。', evidence: 'receipts · ' + rows.map(r => r.line + ' ' + r.attempts.at(-1)).join(' / ') },
+        { id: 'show', x: 5, y: 0, title: '展示结果', caption: rejected.length + ' 行待处理', input: '汇总回执', output: rejected.length ? '第 ' + rejected.join('、') + ' 行被拒绝' : '所选记录最终回执均成功', rule: '回到写入记录可核对各次尝试。', evidence: 'report · rejected = [' + rejected.join(', ') + ']' }
+      ],
+      edges: [['read','check'], ['check','queue'], ['queue','write'], ['write','collect'], ['collect','show']]
+    },
+    attempts: {
+      name: '写入记录', axes: '尝试顺序 →　原始行号 ↓', start: focusLine + '-0', columns: ['首次写入', '第一次重试'], lanes: rowLabels,
+      items: rows.flatMap((r, y) => [0, 1].map(x => ({
+        id: r.line + '-' + x, line: r.line, x, y, caption: rowLabels[y], input: 'B-07 · ' + rowLabels[y],
+        ...describeAttempt(r, x)
+      })))
+    },
+    compare: {
+      name: '提交核对', axes: '证据来源 →　原始行号 ↓', start: focusLine + '-1', columns: ['最终回执', '独立提交'], lanes: rowLabels,
+      items: rows.flatMap((r, y) => [0, 1].map(x => ({
+        id: r.line + '-' + x, line: r.line, x, y, caption: rowLabels[y], input: 'B-07 · ' + rowLabels[y],
+        ...compareCommits(r, x)
+      })))
     }
   }
+  for (const [key, group] of Object.entries(views)) {
+    for (const item of group.items) {
+      const fn = key === 'compare' ? compareCommits : key === 'attempts' ? describeAttempt :
+        item.id === 'write' ? summarizeWrites : null
+      item.files = []
+      if (fn) item.files.push(sampleFile(document.getElementById('batch-source').src, fn.name, fn.toString()))
+      if (key === 'flow') {
+        const line = definitions.find(s => s.includes("id: '" + item.id + "',"))
+        item.files.push(sampleFile(location.href, 'views.flow · ' + item.id, line?.trim()))
+      }
+    }
+  }
+  return views
 }
 // 样例数据结束
 const $ = id => document.getElementById(id)
 const viewport = $('viewport'), world = $('world')
 const col = 208, row = 142, left = 104, topGap = 50
 const states = new Map()
+const dimensionPaths = new Map()
+const dimensions = document.querySelectorAll('[data-dimension]')
+const scenarios = document.querySelectorAll('[data-scenario]')
+let scenario = 'all', views = buildViews(scenario)
 let path = [], view, state, width, height, drag
 function element(parent, tag, label, cls) {
   const el = document.createElement(tag)
@@ -252,10 +280,7 @@ function renderGraph() {
       }
     }
     card.addEventListener('focusin', e => {
-      if (!e.target.matches(':focus-visible')) return
-      const r = card.getBoundingClientRect(), box = viewport.getBoundingClientRect()
-      if (r.right <= box.left + left * state.scale || r.left >= box.right ||
-          r.bottom <= box.top + topGap * state.scale || r.top >= box.bottom) center(item)
+      if (e.target.matches(':focus-visible')) reveal(card, item)
     })
   }
 }
@@ -295,7 +320,7 @@ $('files-button').onclick = () => {
   const item = selection(), files = item.files || []
   const list = $('file-list')
   list.replaceChildren()
-  $('files-context').textContent = [view.name, item.title, $('where').textContent].join(' · ')
+  $('files-context').textContent = [$('scope').textContent, view.name, item.title, $('where').textContent].join(' · ')
   $('copy-status').textContent = files.length ? '完整路径包含文件名和扩展名。' : '当前节点没有可核实的关联代码文件。'
   for (const file of files) {
     const row = element(list, 'article')
@@ -317,15 +342,34 @@ $('files-button').onclick = () => {
 }
 $('files-close').onclick = () => $('files-dialog').close()
 function openView(next, returning = false) {
+  const previous = view && selection()
+  const sameLevel = path.at(-1) === next.at(-1)
+  const child = path[next.length]
   path = next
+  dimensionPaths.set(path[0], path)
   view = views[path.at(-1)]
-  const key = path.join('/')
+  const key = [scenario, ...path].join('/')
   const saved = states.get(key)
   state = saved || { id: view.start, x: 0, y: 0, scale: 1 }
+  // 同层切换场景可沿用节点。跨维度只按原始行号匹配，两个矩阵的列含义不同。
+  let match
+  if (returning) match = view.items.find(item => item.child === child)
+  else if (sameLevel) match = view.items.find(item => item.id === previous.id)
+  else if (previous?.line) {
+    const column = selection().x
+    match = view.items.find(item => item.line === previous.line && item.x === column)
+  }
+  const moved = match && match.id !== state.id
+  if (match) state.id = match.id
   states.set(key, state)
-  for (const button of document.querySelectorAll('[data-root]')) {
-    if (button.dataset.root === path[0]) button.setAttribute('aria-current', 'page')
+  for (const button of dimensions) {
+    if (button.dataset.dimension === path[0]) button.setAttribute('aria-current', 'page')
     else button.removeAttribute('aria-current')
+  }
+  for (const button of scenarios) {
+    const active = button.dataset.scenario === scenario
+    button.setAttribute('aria-pressed', String(active))
+    if (active) $('scope').textContent = '批次 B-07 · ' + button.textContent
   }
   $('crumbs').replaceChildren()
   path.forEach((id, i) => {
@@ -336,7 +380,10 @@ function openView(next, returning = false) {
   $('axes').textContent = view.axes
   renderGraph()
   select(state.id)
-  if (saved) paint()
+  if (saved) {
+    paint()
+    if (moved) reveal(world.querySelector('.selected'), selection())
+  }
   else if (fitScale() < .8) center(selection())
   else fit()
   const target = (returning && world.querySelector('.selected .enter')) || viewport
@@ -354,6 +401,11 @@ function center(item) {
   state.x = viewport.clientWidth / 2 - (left + (item.x + .5) * col) * state.scale
   state.y = viewport.clientHeight / 2 - (topGap + (item.y + .5) * row) * state.scale
   paint()
+}
+function reveal(card, item) {
+  const r = card.getBoundingClientRect(), box = viewport.getBoundingClientRect()
+  if (r.right <= box.left + left * state.scale || r.left >= box.right ||
+      r.bottom <= box.top + topGap * state.scale || r.top >= box.bottom) center(item)
 }
 function fitScale() {
   return Math.max(.01, Math.min(1, (viewport.clientWidth - 40) / width, (viewport.clientHeight - 40) / height))
@@ -420,7 +472,16 @@ $('minus').onclick = () => zoom(state.scale / 1.2)
 $('scale').onclick = () => zoom(1)
 $('fit').onclick = fit
 $('locate').onclick = () => center(selection())
-for (const button of document.querySelectorAll('[data-root]')) button.onclick = () => openView([button.dataset.root])
+for (const button of dimensions) button.onclick = () => {
+  const dimension = button.dataset.dimension
+  if (dimension !== path[0]) openView(dimensionPaths.get(dimension) || [dimension])
+}
+for (const button of scenarios) button.onclick = () => {
+  if (scenario === button.dataset.scenario) return
+  scenario = button.dataset.scenario
+  views = buildViews(scenario)
+  openView(path)
+}
 openView(['flow'])
 let previousWidth = viewport.clientWidth, previousHeight = viewport.clientHeight
 new ResizeObserver(() => {

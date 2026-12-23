@@ -1,15 +1,16 @@
 'use strict'
 // 交互样例使用的模拟批次。回执和独立提交是两种不同的证据。
 const batchRows = [
-  { line: 16, attempts: ['成功'], commits: ['W-16'] },
-  { line: 17, attempts: ['等待超时', '成功'], commits: ['W-17a', 'W-17b'] },
-  { line: 18, attempts: ['拒绝写入'], commits: [] }
+  { line: 16, scenario: 'first', attempts: ['成功'], commits: ['W-16'] },
+  { line: 17, scenario: 'retry', attempts: ['等待超时', '成功'], commits: ['W-17a', 'W-17b'] },
+  { line: 18, scenario: 'rejected', attempts: ['拒绝写入'], commits: [] }
 ]
 
 function summarizeWrites(rows) {
   const count = rows.reduce((total, row) => total + row.attempts.length, 0)
   return {
     caption: rows.length + ' 行 · ' + count + ' 次尝试',
+    output: rows.map(r => '第 ' + r.line + ' 行 · ' + r.attempts.join(' → ')).join('\n'),
     evidence: 'attempts · B-07\n' + rows.map(r => r.line + ' × ' + r.attempts.length).join('　')
   }
 }
